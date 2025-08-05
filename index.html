@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head><title>Real Estate MVP</title></head>
+<body>
+  <h1>Invest in Real Estate Pool</h1>
+  <button onclick="connect()">Connect Wallet</button>
+  <button onclick="deposit()">Deposit 0.01 ETH</button>
+
+  <script src="https://cdn.ethers.io/lib/ethers-5.2.umd.min.js"></script>
+  <script>
+    let provider, signer, contract;
+    const contractAddress = "YOUR_DEPLOYED_CONTRACT_ADDRESS";
+    const abi = [ 
+      "function deposit() external payable",
+      "function withdraw(uint256 amount) external",
+      "function getContractBalance() public view returns (uint256)"
+    ];
+
+    async function connect() {
+      await window.ethereum.request({ method: "eth_requestAccounts" });
+      provider = new ethers.providers.Web3Provider(window.ethereum);
+      signer = provider.getSigner();
+      contract = new ethers.Contract(contractAddress, abi, signer);
+      alert("Wallet connected!");
+    }
+
+    async function deposit() {
+      const tx = await contract.deposit({ value: ethers.utils.parseEther("0.01") });
+      await tx.wait();
+      alert("Deposited 0.01 ETH!");
+    }
+  </script>
+</body>
+</html>
